@@ -672,6 +672,7 @@
                             <button class="btn btn-ghost" id="shareBtn">📤 Share</button>
                         </div>
                         <div id="step3VoiceWarning"></div>
+                        <div id="centralRtiNoteBox" class="ui" style="display:none;"></div>
                         <div class="row-actions">
                             <button class="btn btn-outline ui" id="backTo2Btn">← Edit details</button>
                             <button class="btn btn-primary ui" id="restartBtn">Generate another RTI</button>
@@ -1018,16 +1019,6 @@
             return linked.replace(/\n/g, '<br>');
         }
 
-        // Appends a note pointing to the official Central RTI Online Portal whenever the
-        // application is being filed at the Central Government level.
-        function appendCentralRtiNote(draftText, level) {
-            if (level !== 'Central') return draftText;
-            const note = t('centralRtiNote');
-            const marker = 'https://rtionline.gov.in/';
-            if ((draftText || '').includes(marker)) return draftText;
-            return (draftText || '').replace(/\s+$/, '') + '\n\n' + note + '\n' + marker;
-        }
-
         // Builds a self-contained Word-compatible HTML document that preserves paragraph
         // breaks and blank-line spacing exactly as shown in the draft (fixes DOCX alignment).
         function buildWordDocument(draftText, metaLabel) {
@@ -1265,7 +1256,7 @@ ${bodyParagraphs}
                 ]
             },
             pension: {
-                keywords: ['pension', 'old age pension', 'widow pension', 'disability pension', 'pension scheme', 'पेंशन', 'பென்ชั่น', 'పెన్షన్'],
+                keywords: ['pension', 'old age pension', 'widow pension', 'disability pension', 'pension scheme', 'पेंशन', 'பென்ชั่న்', 'పెన్షన్'],
                 department: 'Social Welfare Department / Pension Department',
                 level: 'Mandal',
                 questions: [
@@ -1430,7 +1421,7 @@ ${bodyParagraphs}
                 'ఇది సాధారణ విద్యుత్ టెంప్లేట్. దయచేసి తెలియజేయండి: (1) ఇప్పటికే ఉన్న కనెక్షన్ కోసం మీ కన్జూమర్/సర్వీస్ నంబర్ లేదా అప్లికేషన్ సూచన సంఖ్య, మరియు (2) మీ ప్రాంతం పేరు — తద్వారా RTI మీ కేసుకు అనుగుణంగా రూపొందించవచ్చు.',
                 'ఇది సాధారణ ఆసుపత్రి-సౌకర్యాల టెంప్లేట్. దయచేసి తెలియజేయండి: (1) ఆసుపత్రి ఖచ్చితమైన పేరు, మరియు (2) దాని స్థానం (గ్రామం/పట్టణం/జిల్లా) — తద్వారా RTI మీ కేసుకు అనుగుణంగా రూపొందించవచ్చు.',
                 'ఇది సాధారణ మునిసిపాలిటీ-ఫిర్యాదు టెంప్లేట్. దయచేసి తెలియజేయండి: (1) ఉంటే మీ ఫిర్యాదు సూచన సంఖ్య, మరియు (2) మీ వార్డు/ప్రాంతం పేరు — తద్వారా RTI మీ కేసుకు అనుగుణంగా రూపొందించవచ్చు.',
-                'ఇది సాధారణ రెవెన్యూ-రికార్డుల టెంప్లేట్. దయచేసి తెలియజేయండి: (1) మీ సర్వే నంబర్ / भूमि రికార్డు నంబర్, మరియు (2) మీ గ్రామం/మండలం పేరు — తద్వారా RTI మీ కేసుకు అనుగుణంగా రూపొందించవచ్చు.',
+                'ఇది సాధారణ రెవెన్యూ-రికార్డుల టెంప్లేట్. దయచేసి తెలియజేయండి: (1) మీ సర్వే నంబర్ / भूमి రికార్డు నంబర్, మరియు (2) మీ గ్రామం/మండలం పేరు — తద్వారా RTI మీ కేసుకు అనుగుణంగా రూపొందించవచ్చు.',
                 'ఇది సాధారణ భూమి-సర్వే టెంప్లేట్. దయచేసి తెలియజేయండి: (1) మీ సర్వే నంబర్, మరియు (2) మీ గ్రామం/మండలం పేరు — తద్వారా RTI మీ కేసుకు అనుగుణంగా రూపొందించవచ్చు.',
                 'ఇది సాధారణ MGNREGA టెంప్లేట్. దయచేసి తెలియజేయండి: (1) మీ జాబ్ కార్డ్ నంబర్, మరియు (2) మీ గ్రామం/పంచాయతీ పేరు — తద్వారా RTI మీ కేసుకు అనుగుణంగా రూపొందించవచ్చు.'
             ]
@@ -2699,10 +2690,9 @@ ${bodyParagraphs}
                     /Email:.*/gi, /ईमेल:.*/g, /ఇమెయిల్:.*/g
                 ], applicantEmail);
 
-                draftText = appendCentralRtiNote(draftText, level);
-
                 state.draft = {
-                    draftText: draftText
+                    draftText: draftText,
+                    level: level
                 };
                 usedAi = true;
                 renderDraft(state.draft, department, level);
@@ -2713,9 +2703,9 @@ ${bodyParagraphs}
             }
 
             let fallbackDraft = buildFallbackDraft(summary, questions, department, level, targetOfficer, applicantName, applicantAddress, applicantMobile, applicantEmail);
-            fallbackDraft = appendCentralRtiNote(fallbackDraft, level);
             state.draft = {
-                draftText: fallbackDraft
+                draftText: fallbackDraft,
+                level: level
             };
             renderDraft(state.draft, department, level);
             if (!usedAi) {
@@ -2767,12 +2757,28 @@ ${bodyParagraphs}
             return out;
         }
 
+        // ---------- Render Central RTI note (shown in the UI, not in the draft text) ----------
+        function renderCentralRtiNote(level) {
+            const box = document.getElementById('centralRtiNoteBox');
+            if (!box) return;
+            if (level === 'Central') {
+                const note = t('centralRtiNote');
+                const link = RTI_OFFICIAL_LINKS.centralPortal;
+                box.innerHTML = `<div class="guide-note">${escapeHtml(note)}<br><a href="${link}" target="_blank" rel="noopener noreferrer">${link}</a></div>`;
+                box.style.display = 'block';
+            } else {
+                box.style.display = 'none';
+                box.innerHTML = '';
+            }
+        }
+
         // ---------- Render draft ----------
         function renderDraft(json, department, level) {
             document.getElementById('step3Loading').style.display = 'none';
             document.getElementById('step3Body').style.display = 'block';
             document.getElementById('draftText').innerHTML = renderDraftHtml(json.draftText || '');
             document.getElementById('docMeta').textContent = department + ' · ' + level;
+            renderCentralRtiNote(level);
         }
 
         // ================================================================
